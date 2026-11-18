@@ -1,0 +1,46 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.10"
+            stack: latest
+          - python-version: "3.12"
+            stack: latest
+          - python-version: "3.10"   # the versions pinned in environment.yml
+            stack: pinned
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      # CPU-only torch: the default wheel pulls CUDA libraries the runner neither needs nor has room for
+      - name: Install (current releases)
+        if: matrix.stack == 'latest'
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+      - name: Install (versions of environment.yml)
+        if: matrix.stack == 'pinned'
+        run: |
+          pip install "$(grep -oE 'torch==[0-9.]+' environment.yml)" --index-url https://download.pytorch.org/whl/cpu
+          grep -oE '[A-Za-z0-9_.-]+==[0-9][0-9.]*' environment.yml | grep -v '^torch==' > pins.txt
+          pip install -r pins.txt
+          pip install -e ".[dev]" --no-deps
+          pip install pytest
+      - name: Import the package
+        run: python -c "import gpae, gpae.models.ae, gpae.train.batched_clf, gpae.utils.utils, gpae.utils.loading"
+      - name: Command-line tool
+        run: gpAE info
+      - name: Tests
+        run: pytest -q

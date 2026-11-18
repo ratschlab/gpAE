@@ -1,0 +1,6 @@
+n_iters: 20000 #30000 #100000 250000
+eval_freq: 50 #100
+cache_freq: 50 #100
+logs_freq: 50 #100
+logs_freq_heavy: 500  # how often to compute expensive metrics (energy distance)
+loss: 'mse' # 'mse' or 'ce'

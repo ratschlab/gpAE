@@ -1,0 +1,28 @@
+defaults:
+  - _self_ 
+  - data: default
+  - logger: AE_default
+  - hydra: default
+  - paths: default
+  - model: AE
+  - optimizer: adam_AE
+  - train_params: AE
+  - experiment: template
+
+project_name: "modelling"
+task_name: "train_AE"
+seed: 42
+run: 1
+
+# Explicit AE checkpoint for `gpAE encode`. Null = discover it: the pipeline's
+# probe_loop_<run>/stats/iter_<N>/ checkpoint first, then the unweighted and
+# legacy layouts. See _find_checkpoint in scripts/encode.py.
+checkpoint: null
+
+batch_size: 256
+
+Modelling:
+  method: "AE"
+
+
+

@@ -1,0 +1,86 @@
+# @package _global_
+# Experiment template: copy this file, rename it and fill in your values.
+# `gpAE init --h5ad <path> ...` writes a complete config instead, with the settings derived from
+# your data (bonferroni_alpha, hill_n, variance_moderation and the training budget), and is the
+# recommended route.
+# This template follows the default recipe (one training stage, max_outer_iters 1 and
+# cont_ae_iters 0, a per-pair cap of 100, at least 76 cells per (cell type, perturbation) pair, no
+# guide prior, and oversampling on, which is the code default and so not written) with two
+# differences. It lists 13 quantile levels where `gpAE init` writes 33
+# (train_params.quantile_depth: 5), and it has no library-size conditioning.
+# Hydra composes this file only when no experiment is named. `gpAE train --experiment <name>`
+# replaces it with conf/experiment/<name>.yaml.
+experiment_name: "MyExperiment"
+
+data:
+  raw_path: /path/to/raw/data.h5ad
+  processed_dir: /path/to/processed
+  processed_file_name: "data.h5ad"
+  u_column: 'umi_rank_z'
+  guide_column: 'guide_id'
+  perturbation_column: 'perturbation'
+
+task_name: "my_task"
+
+use_all_as_train: true
+
+logger:
+  wandb_config:
+    name: "my_task"
+    job_type: "my_task"
+
+cell_types_of_interest:
+  - 'CellType1'
+
+cell_type_column: "cell_type"
+control_condition: "control"
+
+model:
+  latent_dim: 50
+  hidden_units: [512, 512]
+  beta: 0.01
+  dropout: 0.0
+
+probe:
+  init_pi: 0.9
+  clf_iters: 7000
+  weight_decay: 5e-4
+  lr: 1e-4
+  hidden: [16]
+  dropout: 0.5
+  ctrl_mean_r_threshold: 0.15
+  ctrl_weight_mode: "r_matched"
+  max_outer_iters: 1                   # no refinement: one u-weighted stage (3 = the refinement loop)
+  welch_gamma: 1.0
+  variance_moderation: "none"          # "none", "s0" (SAM-style), or "ebayes" (limma-style)
+  mask_weight: 1000                    # W_max: max gene weight (Hill saturation level)
+  clf_tau: 0.0                         # guide-prior fusion off
+  cap_per_category: 100                # B_max = cap*(W_max-1); max genes at full weight per pair
+  bonferroni_alpha_r: 0.05             # auto: min(0.05, 1/N_pert_per_CT); N = mean perts per CT, truncated
+  bonferroni_alpha_u: 0.05             # auto: same as bonferroni_alpha_r
+  oof_k_folds: 3
+  hill_n: 6.0                         # auto: round(4 + log10(N_pairs)), clamped [4,12]
+  hill_B_max: null                     # per-pair excess weight budget (null = auto from cap)
+  min_cells_per_ctpert: 76
+  gradient_clip: 5.0                   # max gradient norm for classifier training
+  tau_decay_factor: 0.5                # multiply clf_tau by this each outer iter
+  max_welch_workers: 8                 # max parallel threads for Welch tests
+
+batch_size: 512
+
+train_params:
+  quantiles: [0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8,
+              0.9, 0.95, 0.99]
+  reconstruction: 'sample'
+  init_ae_iters: 2000                  # the one stage: init + 3 x cont of the budget rule (gpAE init derives it)
+  cont_ae_iters: 0                     # no refinement: no continuation stage
+  eval_freq: 200
+  logs_freq: 100
+  cache_freq: 500
+  logs_freq_heavy: 100
+
+perturbations_of_interest: null        # null = auto-discover from data
+
+features: 'all'
+
+weighted_features: null

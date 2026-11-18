@@ -1,0 +1,53 @@
+defaults:
+  - _self_
+  - data: default
+  - hydra: default
+  - paths: default
+  - model: AE
+  - train_params: AE
+  - experiment: ???
+
+project_name: "modelling"
+task_name: "reconstruct"
+seed: 42
+run: 1
+
+batch_size: 512
+
+Modelling:
+  method: "AE"
+
+reconstruct:
+  # --- Pipeline mode (default) ---
+  # Which stages to reconstruct (e.g. unweighted_init, iter_1, iter_3)
+  # Empty = discover every iter_N the run produced. Name stages explicitly to
+  # restrict, e.g. ["iter_3"].
+  stages: []
+
+  # Probe loop directory (pipeline mode only). null = probe_loop_<run>, where
+  # `gpAE train` writes run <run>; the run's stats are looked for under
+  # <paths.output_dir>/<probe_loop>/stats first.
+  probe_loop: null
+
+  # --- Standalone mode ---
+  # Set checkpoint_path to skip pipeline stage iteration and use a single checkpoint.
+  # Example: reconstruct.checkpoint_path=/path/to/model.pt reconstruct.stage_name=unweighted
+  checkpoint_path: null
+  stage_name: "standalone"
+
+  # --- Common ---
+  # Reconstruction strategy: "median" (deterministic) or "mean" or "sample"
+  recon_strategy: "sample"
+
+  # NB-VAE only: decode from z ~ q(z|x) instead of the posterior mean. With
+  # recon_strategy "sample" this is scVI's posterior_predictive_sample; the output
+  # h5ad then carries uns['recon_readout']. Ignored (with a note) for hurdle-CRPS/MSE,
+  # whose encoder is deterministic. The file is written as
+  # reconstructed_<task>_<stage>_zsample.h5ad, next to the default one.
+  sample_latent: false
+
+  # Batch size for reconstruction forward pass
+  batch_size: 2048
+
+  # Output directory (overridden per experiment)
+  output_dir: "${paths.root_dir}/results/reconstructions/${task_name}"

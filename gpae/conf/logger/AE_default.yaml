@@ -1,0 +1,18 @@
+
+# Weights & Biases logging.
+#
+# `offline` by default: training must not depend on a network, an account, or someone else's
+# project namespace. Runs are written under paths.output_dir and can be uploaded later with
+# `wandb sync`. Set mode: "online" (and your own project) to stream live, or "disabled" to
+# turn W&B off entirely -- gpae.utils.loggers falls back online -> offline -> disabled on its
+# own if a login fails, so none of these can break a run.
+_target_: gpae.utils.loggers.CombinedLogger
+wandb_config:
+  mode: "offline"
+  dir: "${paths.output_dir}"
+  id: ~
+  project: "gpAE"
+  group: ~
+  tags: ["pytorch_run"]
+  job_type: "train"
+  name: "train_AE_run"

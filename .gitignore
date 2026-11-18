@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Hydra / run outputs
+outputs/
+results/
+logs/
+multirun/
+
+# W&B
+wandb/
+.wandb/
+
+# Data
+*.h5ad
+*.h5
+*.loom
+*.zarr/
+
+.DS_Store
+.vscode/
+.idea/

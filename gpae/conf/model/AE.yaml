@@ -1,0 +1,9 @@
+# Group defaults. These match what `gpAE init` writes into an experiment config
+# (gpae/config.py), so running without an experiment override trains the same
+# architecture rather than a toy one.
+latent_dim: 50
+hidden_units: [512, 512]
+beta: 0.01
+dropout: 0
+lib_size_conditioning: false
+lib_size_column: null

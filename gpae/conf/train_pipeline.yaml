@@ -1,0 +1,23 @@
+defaults:
+  - _self_ 
+  - data: default
+  - logger: AE_default
+  - hydra: default
+  - paths: default
+  - model: AE
+  - optimizer: adam_AE
+  - train_params: AE
+  - experiment: template
+
+project_name: "modelling"
+task_name: "train_full"
+seed: 42
+run: 1
+
+batch_size: 256
+
+Modelling:
+  method: "AE"
+
+
+  

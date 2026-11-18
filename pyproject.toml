@@ -1,0 +1,72 @@
+[build-system]
+# >= 77: the SPDX `license` string below (PEP 639); the older table form stops building after 2027-02-18
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpAE"
+version = "0.1.0"
+description = "Gene-prioritized autoencoder: perturbation-aware representation learning for single-cell CRISPR screens"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    {name = "Florian Hugi"},
+]
+keywords = ["scRNA-seq", "perturbation", "autoencoder", "gene-expression", "representation-learning"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "torch>=2.0",
+    "anndata>=0.10",
+    "scanpy>=1.9",
+    "tqdm>=4.60",
+    "hydra-core>=1.3",
+    "omegaconf>=2.3",
+    "joblib>=1.2",
+    # Capped at the major version: gpae/models/nb_vae.py calls vae.inference and vae.generative,
+    # which are scvi-tools internals rather than public API. environment.yml pins the tested 1.3.3.
+    "scvi-tools>=1.0,<2.0",
+    "wandb>=0.15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.1",
+]
+
+[project.scripts]
+gpAE = "gpae.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ratschlab/gpAE-release"
+Repository = "https://github.com/ratschlab/gpAE-release"
+Issues = "https://github.com/ratschlab/gpAE-release/issues"
+
+[tool.setuptools.packages.find]
+include = ["gpae*"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+# conf/ and scripts/ ship inside the package, so an installed gpAE (`pip install .` or
+# `pip install -e .` from a checkout) is self-contained: the Hydra decorators resolve
+# config_path relative to the script file, which lands on gpae/conf either way.
+gpae = ["conf/**/*.yaml", "scripts/**/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
