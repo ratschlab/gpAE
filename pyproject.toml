@@ -52,9 +52,9 @@ dev = [
 gpAE = "gpae.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ratschlab/gpAE-release"
-Repository = "https://github.com/ratschlab/gpAE-release"
-Issues = "https://github.com/ratschlab/gpAE-release/issues"
+Homepage = "https://github.com/ratschlab/gpAE"
+Repository = "https://github.com/ratschlab/gpAE"
+Issues = "https://github.com/ratschlab/gpAE/issues"
 
 [tool.setuptools.packages.find]
 include = ["gpae*"]

@@ -35,8 +35,8 @@ pseudo-posterior of carrying its perturbation's response.
 ## Installation
 
 ```bash
-git clone https://github.com/ratschlab/gpAE-release.git
-cd gpAE-release
+git clone https://github.com/ratschlab/gpAE.git
+cd gpAE
 pip install -e .
 ```
 
