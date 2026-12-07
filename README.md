@@ -42,8 +42,6 @@ mark optional steps.*
   - [Optional refinement](#optional-refinement)
   - [Decoding an edited embedding](#decoding-an-edited-embedding)
   - [Encode and reconstruct](#encode-and-reconstruct)
-- [Seeds and determinism](#seeds-and-determinism)
-- [Good to know](#good-to-know)
 - [Tests](#tests)
 - [Citation](#citation)
 - [License](#license)
@@ -131,7 +129,7 @@ guide prior is off (`--clf-tau 0`, the default).
 
 ### Training
 
-gpAE trains in one stage, for every (cell type, perturbation) pair at once:
+gpAE trains on all (cell type, perturbation) pairs at once:
 
 1. **Welch tests.** Each gene is tested between the pair's guide-labeled cells and its cell
    type's control cells. Each guide-labeled cell is weighted by its guide score, or all equally.
@@ -147,9 +145,13 @@ gpAE trains in one stage, for every (cell type, perturbation) pair at once:
 5. **The autoencoder** trains with these weights for the whole training budget, then encodes
    every cell.
 6. **Classifiers on the latent.** One non-negative negative-unlabeled (nnNU) classifier per pair,
-   all trained together, gives each cell an out-of-fold pseudo-posterior of carrying its pair's
-   response. The pseudo-posteriors are saved with the latent. They also weight both arms of a
-   second set of Welch tests, gpAE–Welch, a differential-expression test of each pair.
+   all trained together, gives each cell an out-of-fold pseudo-posterior: a score of the evidence
+   that the cell carries its pair's response. By default the score is derived from expression
+   alone and reflects the part of the response that is visible in the latent space. It is not a
+   calibrated probability. The pseudo-posteriors are saved with the latent and weight both arms of a second
+   set of Welch tests, gpAE–Welch, a differential-expression test of each pair. They can also
+   weight cells in other analyses, for example other differential-expression tests or trajectory
+   models.
 
 The method assumes that control cells are unperturbed, and that guide-labeled cells are a mix
 of perturbed cells and cells that resemble controls.
@@ -171,7 +173,7 @@ of perturbed cells and cells that resemble controls.
 
 | term | meaning | config key |
 |---|---|---|
-| pseudo-posterior | a cell's out-of-fold probability of carrying its pair's response | `obs['posterior']` in the latent |
+| pseudo-posterior | a cell's out-of-fold score of the evidence that it carries its pair's response | `obs['posterior']` in the latent |
 | gpAE–Welch | Welch tests with both arms weighted by the pseudo-posteriors | `meanstd_r_oof_train_*.csv` |
 | guide score u | the z-scored rank of a cell's guide UMI count within a group of cells (`pert_col`, by default the perturbation) | `umi_rank_z` |
 | W_max | the largest gene weight | `probe.mask_weight` |
@@ -212,7 +214,7 @@ the defaults below and are named in the config's header.
 | `--budget-rule` | `taper` | how the training budget scales with dataset size ([below](#settings-derived-from-the-data)) |
 | `--budget-scale` | 1.0 | multiplies the training budget |
 | `--budget-taper-n` | 187,500 | the number of cells above which the budget per cell shrinks |
-| `--init-ae-iters`, `--cont-ae-iters` | derived | T0 and Tc. One stage trains T0 + 3 · Tc steps. |
+| `--init-ae-iters`, `--cont-ae-iters` | derived | T0 and Tc. Training runs T0 + 3 · Tc steps. |
 | `--unweighted-iters` | T0 + 3 · Tc | training steps of the unweighted and MSE-AE baselines |
 | `--cap-rule`, `--cap-fixed` | `fixed`, 100 | the per-pair weight cap C |
 | `--clf-tau` | 0 (off) | τ of the optional guide prior, which adds τ · u to the classifier logits |
@@ -308,9 +310,10 @@ conditioning, and its latent comes from the checkpoint with the lowest evaluatio
 
 ### Optional refinement
 
-`gpAE init --refinement on` re-estimates the gene weights and sampling boosts from the
-pseudo-posteriors after the first stage and continues training, three times (`max_outer_iters
-3`). Such a run encodes the start of each round but never its final model.
+`gpAE init --refinement on` trains for T0 steps and then refines in rounds. Each round
+re-estimates the gene weights and sampling boosts from the pseudo-posteriors and continues
+training for Tc steps. `probe.max_outer_iters` sets the number of rounds (default 3). Such a run
+encodes the start of each round but never its final model.
 `gpAE encode-final --experiment <name>` encodes it. It first re-encodes the previous model and
 checks that this reproduces the stored latent exactly, and it writes nothing if the check fails.
 
@@ -350,23 +353,6 @@ gpAE-NB the library size cancels in the normalization to 10,000 counts per cell,
 - `gpAE reconstruct --experiment <name>` reconstructs expression from a run's checkpoints.
   `--recon-strategy sample` draws one predictive sample per cell, which is what
   reconstruction-fidelity metrics need. For gpAE-NB, `--sample-latent` also samples the latent.
-
-## Seeds and determinism
-
-Every config sets `seed: 42` (`gpAE train --seed N` changes it). The trainers seed Python, numpy
-and torch on every device, and the classifiers derive their seeds from it.
-
-A fixed seed makes a run statistically reproducible, not identical to the last digit. Training
-in bfloat16 mixed precision does not fix the order of sums, so two runs at the same seed agree
-closely but not exactly, and runs on different GPUs differ more. Compare a model with several
-seeds rather than with one number.
-
-## Good to know
-
-- If `gpAE train` fails, it prints the traceback but exits with status 0, so check the end of its
-  output. The baseline trainers exit with an error code.
-- A host that cannot pin memory (no CUDA or MPS device) needs `GPAE_PIN_HOST_MEMORY=0`. Pinning
-  changes how memory is allocated, never a result.
 
 ## Tests
 
