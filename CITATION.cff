@@ -5,6 +5,19 @@ title: "gpAE: gene-prioritized autoencoder for perturbation-aware representation
 authors:
   - family-names: Hugi
     given-names: Florian
+  - family-names: Kügelgen
+    given-names: Julius
+    name-particle: von
+  - family-names: Collenberg
+    given-names: Yannik
+  - family-names: Argante
+    given-names: Antoine
+  - family-names: Platt
+    given-names: Randall J.
+  - family-names: Rätsch
+    given-names: Gunnar
+  - family-names: Tanna
+    given-names: Tanmay
 version: 0.1.0
 license: MIT
 repository-code: "https://github.com/ratschlab/gpAE"
@@ -15,12 +28,25 @@ keywords:
   - CRISPR screen
   - autoencoder
   - representation learning
-# PLACEHOLDER: complete the authors, year and DOI once the manuscript's preprint is out.
+# PLACEHOLDER: add the DOI, and check the year, once the manuscript's preprint is out.
 preferred-citation:
   type: article
   title: "Perturbation-specific gene prioritization improves effect detection and representation learning for heterogeneous CRISPR screens"
   authors:
     - family-names: Hugi
       given-names: Florian
+    - family-names: Kügelgen
+      given-names: Julius
+      name-particle: von
+    - family-names: Collenberg
+      given-names: Yannik
+    - family-names: Argante
+      given-names: Antoine
+    - family-names: Platt
+      given-names: Randall J.
+    - family-names: Rätsch
+      given-names: Gunnar
+    - family-names: Tanna
+      given-names: Tanmay
   year: 2026
   status: in-preparation

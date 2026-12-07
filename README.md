@@ -1,9 +1,25 @@
 # gpAE: gene-prioritized autoencoder
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+![bioRxiv](https://img.shields.io/badge/bioRxiv-coming%20soon-b31b1b.svg)
+
+**Authors**: Florian Hugi, Julius von Kügelgen, Yannik Collenberg, Antoine Argante,
+Randall J. Platt, Gunnar Rätsch and Tanmay Tanna
+
 gpAE learns a latent representation of a single-cell CRISPR screen (Perturb-seq, in vivo or in
 vitro) that keeps the signal of the perturbations. It weights the autoencoder's reconstruction
-loss towards the genes that respond to the perturbations, and gives every cell a
+loss toward the genes that respond to the perturbations, and gives every cell a
 pseudo-posterior of carrying its perturbation's response.
+
+![The gpAE model](docs/gpae_schematic.png)
+
+*gpAE (Fig. 3a of the paper). Welch tests of the guide-labeled cells against the controls, with
+cells optionally weighted by their guide counts, set the gene weights of the reconstruction loss
+of a shared encoder–decoder. After training, one nnNU classifier per perturbation in the latent
+space gives each cell a pseudo-posterior. The pseudo-posteriors weight the gene-level Welch tests
+(gpAE–Welch) and, optionally, the re-estimation of the gene weights (refinement). Dashed arrows
+mark optional steps.*
 
 ## Contents
 
@@ -86,7 +102,7 @@ One `.h5ad` file with:
 
 | what | where | needed |
 |---|---|---|
-| log-normalised expression | `.X`, counts normalised to 10,000 per cell, then `log1p` | always |
+| log-normalized expression | `.X`, counts normalized to 10,000 per cell, then `log1p` | always |
 | cell type | an `.obs` column (`--cell-type-column`) | always |
 | perturbation, with a control label | an `.obs` column (`--perturbation-column`). Control cells carry the label `--control-condition`. | always |
 | guide label | an `.obs` column (`--guide-column`, default `guide_id`). Without per-guide labels, pass the perturbation column. | always |
@@ -98,16 +114,17 @@ One `.h5ad` file with:
 Only (cell type, perturbation) pairs with at least 76 cells are kept (`--min-cells`). Control
 cells are always kept.
 
-**The guide score** u is the rank of a cell's guide UMI count within its perturbation, z-scored.
-Before training, it weights each guide-labelled cell in the Welch tests that set the gene weights,
-by `sigmoid((u − median) / sd)`. Derive it once from your per-cell guide UMI counts:
+**The guide score** u is the rank of a cell's guide UMI count within a group of cells
+(`pert_col`, by default the perturbation), z-scored. Before training, it weights each
+guide-labeled cell in the Welch tests that set the gene weights, by `sigmoid((u − median) / sd)`.
+Derive it once from your per-cell guide UMI counts:
 
 ```python
 from gpae.utils.preprocessing import add_umi_rank_z
 adata.obs["umi_rank_z"] = add_umi_rank_z(adata, pert_col="perturbation", umi_col="guide_umi_count")
 ```
 
-Without the column, every guide-labelled cell gets the same weight. That is fine as long as the
+Without the column, every guide-labeled cell gets the same weight. That is fine as long as the
 guide prior is off (`--clf-tau 0`, the default).
 
 ## How it works
@@ -116,8 +133,8 @@ guide prior is off (`--clf-tau 0`, the default).
 
 gpAE trains in one stage, for every (cell type, perturbation) pair at once:
 
-1. **Welch tests.** Each gene is tested between the pair's guide-labelled cells and its cell
-   type's control cells. Each guide-labelled cell is weighted by its guide score, or all equally.
+1. **Welch tests.** Each gene is tested between the pair's guide-labeled cells and its cell
+   type's control cells. Each guide-labeled cell is weighted by its guide score, or all equally.
 2. **Gene weights.** Each gene's p-value becomes a reconstruction weight through a Hill function,
    `w = 1 + (W_max − 1) · λ^n / (K_p^n + λ^n)`, with λ = −log10 p, K_p = −log10(α_gene / G) and
    G the number of genes. A pair's total excess weight is capped at C · (W_max − 1).
@@ -129,12 +146,12 @@ gpAE trains in one stage, for every (cell type, perturbation) pair at once:
    oversampled.
 5. **The autoencoder** trains with these weights for the whole training budget, then encodes
    every cell.
-6. **Classifiers on the latent.** One non-negative negative-unlabelled (nnNU) classifier per pair,
+6. **Classifiers on the latent.** One non-negative negative-unlabeled (nnNU) classifier per pair,
    all trained together, gives each cell an out-of-fold pseudo-posterior of carrying its pair's
    response. The pseudo-posteriors are saved with the latent. They also weight both arms of a
    second set of Welch tests, gpAE–Welch, a differential-expression test of each pair.
 
-The method assumes that control cells are unperturbed, and that guide-labelled cells are a mix
+The method assumes that control cells are unperturbed, and that guide-labeled cells are a mix
 of perturbed cells and cells that resemble controls.
 
 ### Backbones and baselines
@@ -156,7 +173,7 @@ of perturbed cells and cells that resemble controls.
 |---|---|---|
 | pseudo-posterior | a cell's out-of-fold probability of carrying its pair's response | `obs['posterior']` in the latent |
 | gpAE–Welch | Welch tests with both arms weighted by the pseudo-posteriors | `meanstd_r_oof_train_*.csv` |
-| guide score u | the z-scored rank of a cell's guide UMI count within its perturbation | `umi_rank_z` |
+| guide score u | the z-scored rank of a cell's guide UMI count within a group of cells (`pert_col`, by default the perturbation) | `umi_rank_z` |
 | W_max | the largest gene weight | `probe.mask_weight` |
 | α_gene | the significance level that sets the Hill midpoint K_p | `probe.bonferroni_alpha_u`, `_r` |
 | C | the per-pair weight cap | `probe.cap_per_category` |
@@ -322,8 +339,8 @@ x = model.decode(z)                                                          # g
 ```
 
 gpAE-CRPS decodes deterministically with `recon_strategy="median"` and its default
-`zero_gate="expected"`. Its library size is standardised, so zeros mean an average cell. For
-gpAE-NB the library size cancels in the normalisation to 10,000 counts per cell, and
+`zero_gate="expected"`. Its library size is standardized, so zeros mean an average cell. For
+gpAE-NB the library size cancels in the normalization to 10,000 counts per cell, and
 `decode(z)` returns expression in the space of `.X`.
 
 ### Encode and reconstruct
