@@ -1,5 +1,6 @@
 # gpAE: gene-prioritized autoencoder
 
+[![PyPI](https://img.shields.io/pypi/v/gpae.svg)](https://pypi.org/project/gpae/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/ratschlab/gpAE/blob/main/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![bioRxiv](https://img.shields.io/badge/bioRxiv-10.64898%2F2026.12.09.772780-b31b1b.svg)](https://doi.org/10.64898/2026.12.09.772780)
@@ -49,15 +50,26 @@ mark optional steps.*
 
 ## Installation
 
+gpAE needs Python 3.10 or later. Install it from PyPI:
+
+```bash
+pip install gpae
+```
+
+Its configs and training scripts ship inside the package, so the `gpAE` command runs from any
+directory. pip installs the default PyTorch build for your system. For the CPU-only build or a
+specific CUDA version, install PyTorch first, as shown on the
+[PyTorch website](https://pytorch.org/get-started/locally/).
+
+To run the tests or work on the code, install it from a clone of this repository:
+
 ```bash
 git clone https://github.com/ratschlab/gpAE.git
 cd gpAE
-pip install -e .
+pip install -e ".[dev]"     # the gpAE command and Python package, plus pytest and ruff
 ```
 
-gpAE needs Python 3.10 or later. Its configs and training scripts ship inside the package, so
-the `gpAE` command runs from any directory. To get the exact versions gpAE was tested with, use
-the conda environment instead:
+To get the exact versions gpAE was tested with, use the conda environment in the clone instead:
 
 ```bash
 conda env create -f environment.yml
