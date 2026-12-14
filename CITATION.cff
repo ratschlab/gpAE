@@ -30,7 +30,6 @@ keywords:
   - CRISPR screen
   - autoencoder
   - representation learning
-# PLACEHOLDER: add the DOI, and check the year, once the manuscript's preprint is out.
 preferred-citation:
   type: article
   title: "Perturbation-specific gene prioritization improves effect detection and representation learning for heterogeneous CRISPR screens"
@@ -50,5 +49,7 @@ preferred-citation:
       given-names: Gunnar
     - family-names: Tanna
       given-names: Tanmay
+  journal: bioRxiv
   year: 2026
-  status: in-preparation
+  doi: 10.64898/2026.12.09.772780
+  status: preprint
