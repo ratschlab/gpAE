@@ -1,6 +1,6 @@
 # gpAE: gene-prioritized autoencoder
 
-[![PyPI](https://img.shields.io/pypi/v/gpae.svg)](https://pypi.org/project/gpae/)
+[![PyPI](https://img.shields.io/pypi/v/gpae)](https://pypi.org/project/gpae/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/ratschlab/gpAE/blob/main/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![bioRxiv](https://img.shields.io/badge/bioRxiv-10.64898%2F2026.12.09.772780-b31b1b.svg)](https://doi.org/10.64898/2026.12.09.772780)
