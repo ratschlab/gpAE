@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpAE"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Gene-prioritized autoencoder: perturbation-aware representation learning for single-cell CRISPR screens"
 readme = "README.md"
 license = "MIT"
@@ -55,6 +55,11 @@ gpAE = "gpae.cli:main"
 Homepage = "https://github.com/ratschlab/gpAE"
 Repository = "https://github.com/ratschlab/gpAE"
 Issues = "https://github.com/ratschlab/gpAE/issues"
+Paper = "https://doi.org/10.64898/2026.12.09.772780"
+
+[tool.setuptools.dynamic]
+# The version is set in one place: __version__ in gpae/__init__.py.
+version = {attr = "gpae.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["gpae*"]

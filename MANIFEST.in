@@ -1,0 +1,3 @@
+# Ship the test helpers (tests/_tiny.py, tests/conftest.py) with the tests, so pytest also runs
+# from an unpacked sdist.
+recursive-include tests *.py
